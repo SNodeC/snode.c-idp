@@ -1,8 +1,8 @@
 # Repository-owned package builds
 
-`packages.json` uses schema 2. `find_package(snodec REQUIRED COMPONENTS ...)`
-in `CMakeLists.txt` specifies no version constraint, so its declared range is
-`>=0.0.0`. This conversion does not change source requirements or target lists.
+`packages.json` uses schema 2. `find_package(snodec 6.0.0 REQUIRED COMPONENTS ...)`
+in `CMakeLists.txt` accepts SNode.C 6.0.0 and later 6.x releases, matching the
+declared range `>=6.0.0,<7.0.0`. Selection uses the latest eligible release.
 The existing family dependency lists are unchanged; Rocky 9 adds its compiler
 through `rpm@rocky-9` and the native hook activates it.
 

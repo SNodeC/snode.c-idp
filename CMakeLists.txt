@@ -55,14 +55,14 @@ include(format)
 # Identity Provider. Default OFF → the IdP builds exactly as before.
 option(AUTH_CLIENT_ONLY "Build only the relying-party auth-client" OFF)
 
-# Upstream SNode.C framework (installed). KEEP find_package(snodec ...
+# Upstream SNode.C framework (installed). KEEP find_package(snodec 6.0.0 ...
 # http-server-express ...). This is how the standalone IdP pulls in the
 # framework. Each component must be requested explicitly to load its imported
 # target: http-server-express-legacy-in provides Express, transport, core,
 # utilities and the logger target through its dependency graph.
 find_package(
-    snodec REQUIRED COMPONENTS http-server-express-legacy-in http-client
-                               net-in-stream-tls
+    snodec 6.0.0 REQUIRED COMPONENTS http-server-express-legacy-in http-client
+                                     net-in-stream-tls
 )
 
 find_package(OpenSSL 3 REQUIRED)
@@ -165,7 +165,7 @@ if(NOT AUTH_CLIENT_ONLY)
                          AUTH_REVISION="${AUTH_REVISION}"
     )
 
-    find_package(snodec REQUIRED COMPONENTS http-server-express-tls-in)
+    find_package(snodec 6.0.0 REQUIRED COMPONENTS http-server-express-tls-in)
     target_link_libraries(
         auth_idp PRIVATE auth-idp snodec::http-server-express-tls-in
     )
@@ -233,7 +233,7 @@ file(
 include(CMakeFindDependencyMacro)\n\
 find_dependency(OpenSSL 3)\n\
 find_dependency(nlohmann_json 3.11)\n\
-find_dependency(snodec COMPONENTS http-server-express-legacy-in http-client net-in-stream-tls)\n\
+find_dependency(snodec 6.0.0 COMPONENTS http-server-express-legacy-in http-client net-in-stream-tls)\n\
 include(\"\${CMAKE_CURRENT_LIST_DIR}/snodec-auth-targets.cmake\")\n\
 if(EXISTS \"\${CMAKE_CURRENT_LIST_DIR}/snodec-idp-targets.cmake\")\n\
     find_dependency(SQLite3)\n\
