@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.18)
 project(minimal-mfa-app LANGUAGES CXX)
 if(NOT TARGET auth-client)
-    find_package(snodec-auth 2 REQUIRED)
+    find_package(snodec-auth 2.2.0 REQUIRED)
 endif()
 find_package(snodec 6.0.0 REQUIRED COMPONENTS http-server-express-tls-in)
 add_executable(minimal-mfa-app main.cpp)
