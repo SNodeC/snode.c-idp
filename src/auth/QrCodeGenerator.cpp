@@ -3,9 +3,8 @@
 #include "../supplement/qrcodegen/qrcodegen.hpp"
 
 #include <algorithm>
-#include <cmath>
-#include <cstring>
-#include <iostream>
+#include <cstddef>
+#include <exception>
 #include <stdexcept>
 
 namespace snodec {
@@ -57,12 +56,12 @@ namespace snodec {
             try {
                 // Use MEDIUM error correction as a sane default
                 QrCode qr = QrCode::encodeText(data.c_str(), QrCode::Ecc::MEDIUM);
-                int size = qr.getSize();
+                const auto size = static_cast<std::size_t>(qr.getSize());
 
                 std::vector<std::vector<bool>> m(size, std::vector<bool>(size));
-                for (int r = 0; r < size; r++) {
-                    for (int c = 0; c < size; c++) {
-                        m[r][c] = qr.getModule(c, r);
+                for (std::size_t r = 0; r < size; r++) {
+                    for (std::size_t c = 0; c < size; c++) {
+                        m[r][c] = qr.getModule(static_cast<int>(c), static_cast<int>(r));
                     }
                 }
                 return m;
@@ -82,16 +81,15 @@ namespace snodec {
 
             // raw image bytes with filter byte per scanline
             std::vector<uint8_t> raw;
-            raw.reserve((size_t) imgSize * (imgSize + 1));
+            raw.reserve(static_cast<std::size_t>(imgSize) * static_cast<std::size_t>(imgSize + 1));
 
             for (int y = 0; y < imgSize; y++) {
                 raw.push_back(0x00); // filter type 0
                 for (int x = 0; x < imgSize; x++) {
                     int r = (y / moduleSize) - margin;
                     int c = (x / moduleSize) - margin;
-                    bool dark = false;
-                    if (r >= 0 && r < qrSize && c >= 0 && c < qrSize)
-                        dark = matrix[r][c];
+                    const bool dark =
+                        r >= 0 && r < qrSize && c >= 0 && c < qrSize && matrix[static_cast<std::size_t>(r)][static_cast<std::size_t>(c)];
                     raw.push_back(dark ? 0x00 : 0xFF);
                 }
             }
@@ -107,18 +105,9 @@ namespace snodec {
                 png.push_back(static_cast<uint8_t>(len >> 8));
                 png.push_back(static_cast<uint8_t>(len));
 
-                png.push_back(type[0]);
-                png.push_back(type[1]);
-                png.push_back(type[2]);
-                png.push_back(type[3]);
-                png.insert(png.end(), data.begin(), data.end());
-
-                std::vector<uint8_t> crcData;
-                crcData.push_back(type[0]);
-                crcData.push_back(type[1]);
-                crcData.push_back(type[2]);
-                crcData.push_back(type[3]);
+                std::vector<uint8_t> crcData(type, type + 4);
                 crcData.insert(crcData.end(), data.begin(), data.end());
+                png.insert(png.end(), crcData.begin(), crcData.end());
 
                 uint32_t crc = crc32(crcData);
                 png.push_back(static_cast<uint8_t>(crc >> 24));
@@ -176,7 +165,7 @@ namespace snodec {
                 out.push_back(static_cast<uint8_t>(nlen >> 8));
 
                 // payload
-                out.insert(out.end(), data.begin() + pos, data.begin() + pos + blockLen);
+                out.insert(out.end(), data.data() + pos, data.data() + pos + blockLen);
                 pos += blockLen;
             }
 
@@ -241,10 +230,11 @@ namespace snodec {
         std::string QrCodeGenerator::urlEncode(const std::string& s) {
             static const char hex[] = "0123456789ABCDEF";
             std::string out;
-            for (unsigned char ch : s) {
+            for (char c : s) {
+                const auto ch = static_cast<unsigned char>(c);
                 if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == '-' || ch == '_' ||
                     ch == '.' || ch == '~' || ch == ':') {
-                    out.push_back((char) ch);
+                    out.push_back(c);
                 } else if (ch == ' ') {
                     out.push_back('%');
                     out.push_back('2');

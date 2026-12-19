@@ -24,7 +24,6 @@
 #include <algorithm>
 #include <cassert>
 #include <climits>
-#include <cstddef>
 #include <cstdlib>
 #include <cstring>
 #include <sstream>

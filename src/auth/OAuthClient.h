@@ -1,9 +1,14 @@
 #pragma once
 #include "HttpExchange.h"
 #include "JwtVerifier.h"
+#include "Security.h"
 
+#include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
+#include <string>
+#include <vector>
 
 namespace snodec::auth {
     class OAuthClient {

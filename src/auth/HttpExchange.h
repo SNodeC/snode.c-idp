@@ -1,8 +1,8 @@
 #pragma once
-#include "Security.h"
 
 #include <functional>
 #include <map>
+#include <string>
 
 namespace snodec::auth {
     struct HttpResult {

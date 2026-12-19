@@ -1,17 +1,16 @@
 #pragma once
 
 #include "OAuthClient.h"
-#include "UserContext.h"
 #include "express/Next.h"
 #include "express/Request.h"
 #include "express/Response.h"
 
 #include <functional>
 #include <memory>
-#include <string>
 
 namespace snodec {
     namespace auth {
+        struct UserContext;
 
         class AuthMiddleware {
         public:

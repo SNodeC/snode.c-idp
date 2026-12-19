@@ -1,10 +1,17 @@
 #include "JwtSigner.h"
 
+#include "JwtVerifier.h"
 #include "Security.h"
 
+#include <chrono>
+#include <cstddef>
 #include <memory>
+#include <nlohmann/json.hpp>
+#include <openssl/bio.h>
+#include <openssl/bn.h>
+#include <openssl/evp.h>
 #include <openssl/pem.h>
-#include <openssl/rsa.h>
+#include <openssl/types.h>
 
 namespace snodec::auth {
     JwtSigner::JwtSigner(const std::string& issuer, const std::string& privateKeyPem)

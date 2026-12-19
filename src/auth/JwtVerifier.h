@@ -1,11 +1,10 @@
 #pragma once
 
 #include "Security.h"
-#include "UserContext.h"
 
 #include <chrono>
+#include <cstdint>
 #include <functional>
-#include <optional>
 #include <string>
 #include <vector>
 

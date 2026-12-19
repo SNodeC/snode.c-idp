@@ -1,6 +1,14 @@
 #pragma once
 #include "Security.h"
-#include "database/sqlite/SqliteDatabase.h"
+
+#include <functional>
+#include <nlohmann/json.hpp>
+#include <string>
+#include <vector>
+
+namespace snodec::database::sqlite {
+    class SqliteDatabase;
+}
 
 namespace snodec::auth {
     class AuthStore {

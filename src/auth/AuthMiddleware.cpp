@@ -1,8 +1,11 @@
 #include "AuthMiddleware.h"
 
+#include "JwtVerifier.h"
+#include "OAuthClient.h"
+#include "UserContext.h"
 #include "express/legacy/in/WebApp.h" // For MIDDLEWARE macro and other express types
 
-#include <iostream>
+#include <utility>
 
 namespace snodec {
     namespace auth {

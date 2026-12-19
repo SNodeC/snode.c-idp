@@ -2,10 +2,14 @@
 #include "auth/Totp.h"
 
 #include <array>
+#include <cstddef>
+#include <cstdint>
+#include <exception>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 int main(int argc, char** argv) {
     int status = 0;

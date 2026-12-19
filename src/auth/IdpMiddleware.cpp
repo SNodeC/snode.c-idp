@@ -23,24 +23,26 @@
 #include "auth/HttpEncode.h"
 #include "auth/HttpExchange.h"
 #include "auth/JwtSigner.h"
+#include "auth/JwtVerifier.h"
 #include "auth/PasswordHasher.h"
 #include "auth/QrCodeGenerator.h"
 #include "auth/RateLimiter.h"
 #include "auth/SecretEncryptor.h"
+#include "auth/Security.h"
 #include "auth/Totp.h"
 #include "database/sqlite/SqliteDatabase.h"
+#include "express/Router.h"
 #include "web/http/http_utils.h"
 
+#include <algorithm>
 #include <cctype>
 #include <chrono>
-#include <cstdint>
 #include <cstdlib>
+#include <exception>
 #include <fstream>
-#include <map>
-#include <memory>
+#include <iterator>
 #include <nlohmann/json.hpp>
 #include <sstream>
-#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -1631,7 +1633,7 @@ window.onload = () => {
                      }));
 
             // ── GET /api/qrcode ───────────────────────────────────────────────────────
-            app.get("/api/qrcode", safe([this](const Navigation&, const auto& req, const auto& res) {
+            app.get("/api/qrcode", safe([](const Navigation&, const auto& req, const auto& res) {
                         std::string data = httputils::url_decode(req->query("data"));
                         if (data.empty()) {
                             res->status(400).send("Missing data");
@@ -1640,7 +1642,7 @@ window.onload = () => {
                                 auto png = QrCodeGenerator::generatePng(data, 4, 4);
                                 res->set("Content-Type", "image/png")
                                     .set("Cache-Control", "public,max-age=3600")
-                                    .send(reinterpret_cast<const char*>(png.data()), static_cast<std::streamsize>(png.size()));
+                                    .send(reinterpret_cast<const char*>(png.data()), png.size());
                             } catch (const std::exception& e) {
                                 snode::log::application().error() << "QR generation failed: " << e.what();
                                 res->status(500).send("QR generation failed");
@@ -1857,7 +1859,7 @@ window.onload = () => {
                     }));
 
             // ── GET /health ───────────────────────────────────────────────────────────
-            app.get("/health", safe([this](const Navigation&, const auto&, const auto& res) {
+            app.get("/health", safe([](const Navigation&, const auto&, const auto& res) {
                         json h;
                         h["status"] = "ok";
                         h["service"] = "snodec-idp";

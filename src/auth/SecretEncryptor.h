@@ -19,16 +19,16 @@
 
 #pragma once
 
-#include <openssl/evp.h>
-#include <openssl/rand.h>
-#include <sys/stat.h>
-
+#include <cstddef>
 #include <cstring>
 #include <fstream>
 #include <iomanip>
+#include <openssl/evp.h>
+#include <openssl/rand.h>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <sys/stat.h>
 #include <vector>
 
 namespace snodec {
@@ -111,7 +111,7 @@ namespace snodec {
                     throw std::runtime_error("SecretEncryptor: EncryptFinal failed");
                 }
                 ciphertextLen += len;
-                ciphertext.resize(ciphertextLen);
+                ciphertext.resize(static_cast<std::size_t>(ciphertextLen));
 
                 // Get authentication tag
                 std::vector<unsigned char> tag(TAG_LENGTH);
@@ -194,7 +194,7 @@ namespace snodec {
 
                 EVP_CIPHER_CTX_free(ctx);
 
-                return std::string(reinterpret_cast<char*>(plaintext.data()), plaintextLen);
+                return std::string(reinterpret_cast<char*>(plaintext.data()), static_cast<std::size_t>(plaintextLen));
             }
 
             /**

@@ -1,5 +1,15 @@
 #include "OAuthClient.h"
 
+#include "HttpExchange.h"
+#include "JwtVerifier.h"
+#include "Security.h"
+
+#include <algorithm>
+#include <chrono>
+#include <exception>
+#include <nlohmann/json.hpp>
+#include <utility>
+
 namespace snodec::auth {
     OAuthClient::OAuthClient(std::string issuer,
                              std::string clientId,

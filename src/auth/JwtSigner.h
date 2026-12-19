@@ -1,11 +1,10 @@
 #pragma once
 
-#include "JwtVerifier.h"
-
 #include <string>
 
 namespace snodec {
     namespace auth {
+        struct JwtClaims;
 
         class JwtSigner {
         public:

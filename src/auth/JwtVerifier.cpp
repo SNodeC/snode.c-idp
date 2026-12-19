@@ -2,10 +2,18 @@
 
 #include "Security.h"
 
+#include <cstddef>
+#include <exception>
 #include <memory>
+#include <nlohmann/json.hpp>
+#include <openssl/bio.h>
+#include <openssl/bn.h>
+#include <openssl/evp.h>
 #include <openssl/param_build.h>
+#include <openssl/params.h>
 #include <openssl/pem.h>
-#include <openssl/rsa.h>
+#include <openssl/types.h>
+#include <utility>
 
 namespace snodec::auth {
     Json verifiedJwt(const std::string& token, const std::string& publicKey) {

@@ -41,6 +41,8 @@
 
 #include "database/sqlite/SqliteDatabase.h"
 
+#include <cstddef>
+#include <memory>
 #include <sqlite3.h>
 #include <stdexcept>
 #include <string>

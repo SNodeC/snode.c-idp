@@ -1,16 +1,33 @@
 #include "auth/AuthStore.h"
+#include "auth/HttpExchange.h"
 #include "auth/IdpMiddleware.h"
 #include "auth/JwtAuthMiddleware.h"
 #include "auth/JwtSigner.h"
+#include "auth/JwtVerifier.h"
 #include "auth/OAuth2CallbackHandler.h"
+#include "auth/OAuthClient.h"
 #include "auth/SecretEncryptor.h"
+#include "auth/Security.h"
+#include "database/sqlite/SqliteDatabase.h"
 #include "express/Request.h"
 #include "web/http/server/Request.h"
 
+#include <chrono>
+#include <cstdio>
+#include <exception>
 #include <fstream>
 #include <functional>
 #include <iostream>
+#include <memory>
+#include <nlohmann/json.hpp>
+#include <openssl/bio.h>
+#include <openssl/evp.h>
 #include <openssl/pem.h>
+#include <openssl/rsa.h>
+#include <openssl/types.h>
+#include <stdexcept>
+#include <string>
+#include <utility>
 
 using namespace snodec::auth;
 using snodec::database::sqlite::SqliteDatabase;

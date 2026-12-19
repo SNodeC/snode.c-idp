@@ -1,7 +1,6 @@
 #include "Totp.h"
 
 #include <algorithm>
-#include <cstring>
 #include <ctime>
 #include <iomanip>
 #include <openssl/evp.h>
@@ -70,7 +69,7 @@ namespace snodec {
                     throw std::runtime_error("Invalid Base32 character");
                 }
 
-                buffer = (buffer << 5) | value;
+                buffer = (buffer << 5) | static_cast<uint32_t>(value);
                 bitsLeft += 5;
 
                 if (bitsLeft >= 8) {
@@ -85,8 +84,8 @@ namespace snodec {
         uint32_t Totp::generateTotpValue(const std::vector<uint8_t>& secret, uint64_t timeCounter) {
             // Convert time counter to 8-byte array (big-endian)
             std::vector<uint8_t> message(8);
-            for (int i = 7; i >= 0; i--) {
-                message[i] = timeCounter & 0xFF;
+            for (auto byte = message.rbegin(); byte != message.rend(); ++byte) {
+                *byte = timeCounter & 0xFF;
                 timeCounter >>= 8;
             }
 
@@ -109,8 +108,8 @@ namespace snodec {
 
             // Dynamic truncation (RFC 6238)
             int offset = hash[sizeof(hash) - 1] & 0x0F;
-            uint32_t code = ((hash[offset] & 0x7F) << 24) | ((hash[offset + 1] & 0xFF) << 16) | ((hash[offset + 2] & 0xFF) << 8) |
-                            (hash[offset + 3] & 0xFF);
+            uint32_t code = ((hash[offset] & 0x7FU) << 24) | ((hash[offset + 1] & 0xFFU) << 16) | ((hash[offset + 2] & 0xFFU) << 8) |
+                            (hash[offset + 3] & 0xFFU);
 
             // Return 6-digit code
             return code % 1000000;
@@ -138,7 +137,7 @@ namespace snodec {
 
             // Check current time and ±driftSteps
             for (int i = -driftSteps; i <= driftSteps; i++) {
-                uint64_t counter = currentCounter + i;
+                uint64_t counter = currentCounter + static_cast<uint64_t>(i);
                 std::string expectedCode = generateCodeAt(base32Secret, counter * timeStep, timeStep);
 
                 if (code == expectedCode) {

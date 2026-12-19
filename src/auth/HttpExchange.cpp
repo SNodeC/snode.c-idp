@@ -1,14 +1,22 @@
 #include "HttpExchange.h"
 
+#include "Security.h"
 #include "web/http/ConfigHttpParser.h"
-#include "web/http/client/Response.h"
 #include "web/http/legacy/in/Client.h"
 #include "web/http/tls/in/Client.h"
 
 #include <arpa/inet.h>
+#include <exception>
+#include <netinet/in.h>
+#include <openssl/prov_ssl.h>
 #include <openssl/ssl.h>
-#include <openssl/x509v3.h>
-#include <regex>
+#include <openssl/types.h>
+#include <openssl/x509.h>
+#include <utility>
+
+namespace web::http::client {
+    class ConfigHTTP;
+}
 
 namespace snodec::auth {
     template <typename Client>
@@ -59,14 +67,9 @@ namespace snodec::auth {
             client.getConfig()->setWriteTimeout({10, 0});
             client.getConfig()->setReconnect(false);
             client.getConfig()->setRetry(false);
-            client.getConfig()
-                ->net::config::ConfigInstance::template getSubCommand<web::http::client::ConfigHTTP>()
-                ->getParserConfig()
-                ->setMaximumBodyBytes(1048576);
-            client.getConfig()
-                ->net::config::ConfigInstance::template getSubCommand<web::http::client::ConfigHTTP>()
-                ->getParserConfig()
-                ->setMaximumHeaderBytes(32768);
+            web::http::ConfigHttpParser* parser =
+                client.getConfig()->net::config::ConfigInstance::template getSubCommand<web::http::client::ConfigHTTP>()->getParserConfig();
+            parser->setMaximumBodyBytes(1048576)->setMaximumHeaderBytes(32768);
             if constexpr (std::is_same_v<Client, web::http::tls::in::Client>) {
                 client.getConfig()->setSni(host);
                 client.getConfig()->setCaCertDirUseDefault(true);

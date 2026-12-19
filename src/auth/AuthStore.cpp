@@ -1,8 +1,14 @@
 #include "AuthStore.h"
 
 #include "SecretEncryptor.h"
+#include "Security.h"
+#include "database/sqlite/SqliteDatabase.h"
 
+#include <algorithm>
+#include <exception>
 #include <sstream>
+#include <stdexcept>
+#include <utility>
 
 namespace snodec::auth {
     using database::sqlite::SqliteDatabase;
