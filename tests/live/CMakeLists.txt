@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.18)
 project(snodec-auth-live-tests LANGUAGES CXX)
-find_package(snodec-auth 2.2.0 REQUIRED)
+find_package(snodec-auth 2.3.0 REQUIRED)
 add_executable(live-client ../live_client.cpp)
 add_executable(live-transport ../live_transport.cpp)
 foreach(target live-client live-transport)

@@ -1,4 +1,4 @@
-# Release tags are authoritative in a Git checkout; archives use VERSION.
+# Use the declared version or a newer release tag.
 set_property(
     DIRECTORY
     APPEND
@@ -79,9 +79,12 @@ if(EXISTS "${CMAKE_CURRENT_LIST_DIR}/../.git")
                                                    nearest_distance
                 )
                     set(nearest_distance "${distance}")
-                    string(SUBSTRING "${tag}" 1 -1 RELEASE_VERSION)
+                    string(SUBSTRING "${tag}" 1 -1 nearest_version)
                 endif()
             endif()
         endforeach()
+        if(nearest_version VERSION_GREATER RELEASE_VERSION)
+            set(RELEASE_VERSION "${nearest_version}")
+        endif()
     endif()
 endif()

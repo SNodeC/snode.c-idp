@@ -2,7 +2,7 @@
 
 ## Dependencies and logging
 
-Consume installed SNode.C through `find_package(snodec 6.0.0 REQUIRED COMPONENTS
+Consume installed SNode.C through `find_package(snodec 7.0.0 REQUIRED COMPONENTS
 http-server-express-legacy-in http-client net-in-stream-tls)`. The server component loads the transport, Express,
 core, utilities, and logger targets transitively. `logger` is not a standalone
 public discovery component. The exported `snodec-auth` package must follow the
