@@ -25,44 +25,6 @@ class DeploymentTest(unittest.TestCase):
         self.config = json.loads((ROOT / 'packaging/deployment.example.json').read_text())
         self.config['accept_acme_terms'] = True
 
-    def test_bootstrap_downloads_pinned_helper_and_cleans_up_on_failure(self):
-        script = (ROOT / 'scripts/deploy-core-snodec-org.sh').read_text()
-        helper = (ROOT / 'scripts/deploy.py').read_bytes()
-        blob = hashlib.sha1(b'blob ' + str(len(helper)).encode() + b'\0' + helper).hexdigest()
-        self.assertEqual(re.search(r'^helper_blob=(\w+)$', script, re.M).group(1), blob)
-        # Exercise the actual download/install/launch sequence with fake external
-        # commands. No root, package installation, network or services are needed.
-        sequence = script[script.index('installer_directory=$(mktemp'):]
-        for failure in (False, True):
-            with self.subTest(download_failure=failure), tempfile.TemporaryDirectory() as tmp:
-                harness = """set -eu
-curl() {
-    printf 'download %s\n' "$*" >> "$TEST_LOG"
-    local status=0
-    if [ "$FAIL_DOWNLOAD" = yes ]; then
-        status=22
-    else
-        printf '# fixture\n' > "${@: -1}"
-    fi
-    return "$status"
-}
-sh() { printf 'install %s\n' "$*" >> "$TEST_LOG"; }
-python3() {
-    test -f "$1"
-    printf 'launch %s\n' "$*" >> "$TEST_LOG"
-}
-""" + sequence
-                log = Path(tmp) / 'commands'
-                result = subprocess.run(['bash', '-c', harness], capture_output=True, text=True,
-                    env=os.environ | {'TEST_LOG': str(log), 'FAIL_DOWNLOAD': 'yes' if failure else 'no'})
-                commands = log.read_text()
-                self.assertIn('/git/blobs/' + blob, commands)
-                self.assertEqual(result.returncode, 22 if failure else 0, result.stderr)
-                self.assertEqual('launch ' in commands, not failure)
-                self.assertEqual('install ' in commands, not failure)
-                temporary = re.search(r'--output (.+)/deploy.py', commands).group(1)
-                self.assertFalse(Path(temporary).exists())
-
     def test_public_origins_and_registered_example(self):
         self.assertEqual(deploy.validate(self.config), ['app.example.org', 'core.snodec.org', 'core.vchrist.at'])
         for key, value in [('hostname', 'localhost'), ('hostname', 'bad;name.example'),
@@ -402,6 +364,47 @@ python3() {
                     with self.assertRaisesRegex(ValueError, 'not active'):
                         deploy.network_setup(self.config)
                     self.assertEqual(commands, [('ufw', 'status')])
+
+
+class DeploymentSources(unittest.TestCase):
+    def test_bootstrap_downloads_pinned_helper_and_cleans_up_on_failure(self):
+        script = (ROOT / 'scripts/deploy-core-snodec-org.sh').read_text()
+        helper = (ROOT / 'scripts/deploy.py').read_bytes()
+        blob = hashlib.sha1(b'blob ' + str(len(helper)).encode() + b'\0' + helper).hexdigest()
+        self.assertEqual(re.search(r'^helper_blob=(\w+)$', script, re.M).group(1), blob)
+        # Exercise the actual download/install/launch sequence with fake external
+        # commands. No root, package installation, network or services are needed.
+        sequence = script[script.index('installer_directory=$(mktemp'):]
+        for failure in (False, True):
+            with self.subTest(download_failure=failure), tempfile.TemporaryDirectory() as tmp:
+                harness = """set -eu
+mktemp() { command mktemp -d "$TEST_ROOT/installer.XXXXXX"; }
+curl() {
+    printf 'download %s\n' "$*" >> "$TEST_LOG"
+    local status=0
+    if [ "$FAIL_DOWNLOAD" = yes ]; then
+        status=22
+    else
+        printf '# fixture\n' > "${@: -1}"
+    fi
+    return "$status"
+}
+sh() { printf 'install %s\n' "$*" >> "$TEST_LOG"; }
+python3() {
+    test -f "$1"
+    printf 'launch %s\n' "$*" >> "$TEST_LOG"
+}
+""" + sequence
+                log = Path(tmp) / 'commands'
+                result = subprocess.run(['bash', '-c', harness], capture_output=True, text=True,
+                    env=os.environ | {'TEST_ROOT': tmp, 'TEST_LOG': str(log), 'FAIL_DOWNLOAD': 'yes' if failure else 'no'})
+                commands = log.read_text()
+                self.assertIn('/git/blobs/' + blob, commands)
+                self.assertEqual(result.returncode, 22 if failure else 0, result.stderr)
+                self.assertEqual('launch ' in commands, not failure)
+                self.assertEqual('install ' in commands, not failure)
+                temporary = re.search(r'--output (.+)/deploy.py', commands).group(1)
+                self.assertFalse(Path(temporary).exists())
 
     def test_package_units_load_private_credentials_and_no_proxy_dependency(self):
         for name in ('snodec-idp', 'snodec-idp-example'):

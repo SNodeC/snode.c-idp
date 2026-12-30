@@ -263,33 +263,56 @@ install(
     COMPONENT auth-client
 )
 
-include(CTest)
-if(BUILD_TESTING AND NOT AUTH_CLIENT_ONLY)
-    add_executable(authentication-test tests/authentication.cpp)
-    target_link_libraries(authentication-test PRIVATE auth-idp)
-    add_test(NAME authentication COMMAND authentication-test)
-    add_executable(encoding-test tests/encoding.cpp)
-    target_link_libraries(encoding-test PRIVATE auth-idp)
-    add_test(NAME encoding COMMAND encoding-test
-                                   "${CMAKE_CURRENT_BINARY_DIR}/encoding-"
-    )
+option(BUILD_PACKAGING_TESTS "Build functional tests for distribution packages"
+       OFF
+)
+option(BUILD_DEVELOPMENT_TESTS
+       "Build additional development and qualification tests" OFF
+)
+enable_testing()
+if(NOT AUTH_CLIENT_ONLY AND (BUILD_PACKAGING_TESTS OR BUILD_DEVELOPMENT_TESTS))
     find_package(
         Python3
         COMPONENTS Interpreter
         REQUIRED
     )
-    add_test(
-        NAME png-validation
-        COMMAND
-            "${Python3_EXECUTABLE}"
-            "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_png.py"
-            "${CMAKE_CURRENT_BINARY_DIR}/encoding-"
-    )
-    set_tests_properties(png-validation PROPERTIES DEPENDS encoding)
-    add_test(NAME deployment
-             COMMAND "${Python3_EXECUTABLE}"
-                     "${CMAKE_CURRENT_SOURCE_DIR}/tests/deployment.py"
-    )
+    if(BUILD_PACKAGING_TESTS)
+        add_executable(authentication-test tests/authentication.cpp)
+        target_link_libraries(authentication-test PRIVATE auth-idp)
+        add_test(NAME authentication COMMAND authentication-test)
+        add_executable(encoding-test tests/encoding.cpp)
+        target_link_libraries(encoding-test PRIVATE auth-idp)
+        add_test(NAME encoding COMMAND encoding-test
+                                       "${CMAKE_CURRENT_BINARY_DIR}/encoding-"
+        )
+        add_test(
+            NAME png-validation
+            COMMAND
+                "${Python3_EXECUTABLE}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_png.py"
+                "${CMAKE_CURRENT_BINARY_DIR}/encoding-"
+        )
+        set_tests_properties(
+            png-validation PROPERTIES FIXTURES_REQUIRED encoded-png
+        )
+        set_tests_properties(encoding PROPERTIES FIXTURES_SETUP encoded-png)
+        add_test(
+            NAME deployment
+            COMMAND
+                "${Python3_EXECUTABLE}" -B
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/deployment.py"
+                DeploymentTest
+        )
+    endif()
+    if(BUILD_DEVELOPMENT_TESTS)
+        add_test(
+            NAME deployment-sources
+            COMMAND
+                "${Python3_EXECUTABLE}" -B
+                "${CMAKE_CURRENT_SOURCE_DIR}/tests/deployment.py"
+                DeploymentSources
+        )
+    endif()
 endif()
 
 option(AUTH_BUILD_EXAMPLE "Build the styled relying-party example" OFF)

@@ -94,8 +94,12 @@ For embedding the complete IDP in an application, see
 
 Requirements: C++20 compiler, CMake 3.18 or newer, OpenSSL 3, nlohmann JSON 3.11
 or newer, and an installed compatible SNode.C framework. The full IDP also needs
-SQLite. Offline tests additionally need Python 3. Use `-DBUILD_TESTING=OFF` for a
-production build without test tools.
+SQLite. Both test switches default to `OFF`. For the full IDP, enable
+`BUILD_PACKAGING_TESTS` to exercise authentication, encoding, PNG decoding
+and deployment with disposable settings. Enable `BUILD_DEVELOPMENT_TESTS`
+for the bootstrap pin, installation harness and service-template checks.
+Both switches can be enabled together. Either suite needs Python 3.
+Client-only builds register neither suite. The live checks remain manual.
 
 The tested framework revision is
 `ba57feee0e62e6780abb778fff54a29f443d5439`. The Dockerfile pins this commit.
@@ -110,7 +114,7 @@ cmake -S . -B /tmp/codex/build/snodec-idp/full -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH=/absolute/path/to/snodec-install \
   -DCMAKE_INSTALL_PREFIX=/tmp/codex/build/snodec-idp/install \
-  -DAUTH_CLIENT_ONLY=OFF -DBUILD_TESTING=ON
+  -DAUTH_CLIENT_ONLY=OFF -DBUILD_PACKAGING_TESTS=ON -DBUILD_DEVELOPMENT_TESTS=ON
 cmake --build /tmp/codex/build/snodec-idp/full --parallel
 ctest --test-dir /tmp/codex/build/snodec-idp/full --output-on-failure
 cmake --install /tmp/codex/build/snodec-idp/full
@@ -123,7 +127,7 @@ cmake -S . -B /tmp/codex/build/snodec-idp/client -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH=/absolute/path/to/snodec-install \
   -DCMAKE_INSTALL_PREFIX=/tmp/codex/build/snodec-idp/install-client \
-  -DAUTH_CLIENT_ONLY=ON -DBUILD_TESTING=OFF
+  -DAUTH_CLIENT_ONLY=ON
 cmake --build /tmp/codex/build/snodec-idp/client --parallel
 cmake --install /tmp/codex/build/snodec-idp/client --component auth-client
 ```

@@ -13,3 +13,10 @@ packaging correction can build the unchanged tag. Local CPack uses that same
 configuration file. Client development packages retain their existing dependency
 names and record the exact SNode.C version/revision used by the wave;
 server development packages retain their exact matching client dependency.
+
+## Test selection
+
+Both CMake switches default to `OFF`. DEB and RPM hooks set
+`-DBUILD_PACKAGING_TESTS=ON -DBUILD_DEVELOPMENT_TESTS=OFF` and run the entire
+selected suite with `ctest --no-tests=error --output-on-failure`. An older
+source without the packaging selector needs its matching CI revision.

@@ -46,7 +46,7 @@ COPY src/ ./src/
 RUN cmake -B build -S . -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_PREFIX_PATH=/opt/snodec \
-        -DBUILD_TESTING=OFF -DAUTH_REVISION="${AUTH_REVISION}" \
+        -DAUTH_REVISION="${AUTH_REVISION}" \
     && cmake --build build --parallel "$(nproc)" \
     && mkdir -p /opt/auth-idp/bin /opt/auth-idp/lib \
     && cp build/auth_idp /opt/auth-idp/bin/ \
